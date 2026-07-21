@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>小飞学长 · 哈金院新生答疑AI平台</title>
+    <style>
+        :root {
+            --primary: #1a3c6e; --primary-light: #2c5aa0; --gold: #c9a84c;
+            --bg: #f5f6f8; --card-bg: #ffffff; --text: #2c3e50; --text-light: #5a6c7d;
+            --border: #e2e7ed; --accent: #e8f0fe; --danger: #e74c3c; --success: #27ae60;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06); --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+            --shadow-lg: 0 12px 32px rgba(0,0,0,0.12); --radius: 14px; --radius-sm: 8px;
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        body.dark { --bg: #1a1a2e; --card-bg: #252540; --text: #e0e0e0; --text-light: #aaa; --border: #333; --accent: #2a2a4a; }
+        body.dark .navbar { background: #0d1b3e; }
+        body.dark .faq-answer, body.dark .checklist-result { background: #1e1e35; }
+        body.dark .ai-reply-box { background: #1a2a3e; }
+        body.dark .wechat-card, body.dark .ask-section, body.dark .promo-card, body.dark .checklist-card, body.dark .community-card { background: #252540; }
+        body.dark .wx-tip { background: #2a2a20; color: #c9a84c; border-color: #444; }
+        body.dark input, body.dark textarea, body.dark select { background: #252540; color: #fff; border-color: #444; }
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.6; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; transition:background 0.3s,color 0.3s; -webkit-font-smoothing:antialiased; }
+        .navbar { background:var(--primary); color:#fff; padding:0 12px; height:48px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; box-shadow:0 2px 8px rgba(0,0,0,0.15); }
+        .navbar span { font-weight:600; font-size:0.85rem; }
+        .nav-links { display:flex; gap:1px; flex-wrap:wrap; }
+        .nav-links a { color:rgba(255,255,255,0.9); text-decoration:none; padding:6px 9px; border-radius:14px; font-size:0.72rem; transition:0.2s; white-space:nowrap; }
+        .nav-links a:active { background:rgba(255,255,255,0.2); }
+        .main-container { max-width:960px; margin:0 auto; padding:10px 10px 80px; width:100%; flex:1; }
+        .hero { background:linear-gradient(135deg,#1a3c6e,#1e4d8c,#1a3c6e); border-radius:var(--radius); padding:22px 14px; color:#fff; text-align:center; margin-bottom:14px; box-shadow:var(--shadow-lg); }
+        .hero h1 { font-size:1.5rem; margin-bottom:4px; }
+        .hero .subtitle { font-size:0.8rem; opacity:0.9; margin-bottom:8px; }
+        .badge-row { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; }
+        .highlight-badge { background:var(--gold); color:var(--primary); padding:5px 12px; border-radius:16px; font-weight:600; font-size:0.72rem; }
+        .disclaimer-badge { background:rgba(255,255,255,0.2); color:#fff; padding:5px 12px; border-radius:16px; font-size:0.68rem; }
+        .search-wrapper { position:relative; margin-bottom:12px; }
+        .search-wrapper input { width:100%; padding:12px 44px 12px 14px; border:2px solid var(--border); border-radius:24px; font-size:16px; background:var(--card-bg); outline:none; transition:0.2s; -webkit-appearance:none; }
+        .search-wrapper input:focus { border-color:var(--primary-light); }
+        .voice-btn { position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.2rem; padding:6px; }
+        .hot-questions { background:var(--card-bg); border-radius:var(--radius-sm); padding:10px 14px; margin-bottom:12px; box-shadow:var(--shadow-sm); }
+        .hot-questions h4 { font-size:0.8rem; color:var(--primary); margin-bottom:6px; }
+        .hot-tags { display:flex; gap:6px; flex-wrap:wrap; }
+        .hot-tag { font-size:0.7rem; background:#fff3cd; color:#8b6914; padding:5px 10px; border-radius:12px; cursor:pointer; border:1px solid #ffeaa7; transition:0.2s; }
+        .hot-tag:active { background:#ffeaa7; }
+        .category-tabs { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:14px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding:2px 0; }
+        .category-tab { padding:7px 13px; border-radius:16px; cursor:pointer; font-size:0.75rem; font-weight:500; border:2px solid var(--border); background:var(--card-bg); color:var(--text-light); white-space:nowrap; transition:0.2s; }
+        .category-tab:active { background:var(--primary); color:#fff; border-color:var(--primary); }
+        .category-tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+        .faq-list { display:flex; flex-direction:column; gap:6px; margin-bottom:18px; }
+        .faq-item { background:var(--card-bg); border-radius:var(--radius-sm); box-shadow:var(--shadow-sm); overflow:hidden; transition:0.2s; }
+        .faq-item:active { box-shadow:var(--shadow-md); }
+        .faq-question { padding:14px 14px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:0.9rem; gap:8px; user-select:none; }
+        .faq-category-tag { font-size:0.62rem; background:var(--accent); color:var(--primary); padding:2px 8px; border-radius:8px; white-space:nowrap; }
+        .q-icon { width:22px; height:22px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; font-size:0.7rem; transition:0.3s; flex-shrink:0; }
+        .faq-item.open .q-icon { background:var(--primary); color:#fff; transform:rotate(45deg); }
+        .faq-answer { max-height:0; overflow:hidden; transition:0.35s; padding:0 14px; font-size:0.82rem; color:var(--text-light); line-height:1.7; background:#fafbfc; }
+        .faq-item.open .faq-answer { max-height:2000px; padding:0 14px 14px; }
+        .faq-feedback { display:flex; gap:10px; padding:6px 14px 10px; font-size:0.7rem; }
+        .faq-feedback span { cursor:pointer; padding:3px 8px; border-radius:10px; transition:0.2s; }
+        .faq-feedback span:active { background:var(--accent); }
+        .promo-section { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-bottom:18px; }
+        .promo-card { background:var(--card-bg); border-radius:var(--radius-sm); padding:14px; box-shadow:var(--shadow-md); border-top:3px solid var(--gold); transition:0.2s; }
+        .promo-card:active { transform:translateY(-1px); }
+        .promo-card h4 { color:var(--primary); font-size:0.85rem; margin-bottom:4px; }
+        .promo-card p { font-size:0.72rem; color:var(--text-light); margin-bottom:4px; }
+        .promo-card .btn-buy { display:inline-block; margin-top:6px; padding:6px 14px; background:var(--primary); color:#fff; border-radius:16px; font-size:0.7rem; text-decoration:none; transition:0.2s; }
+        .promo-card .btn-buy:active { background:var(--primary-light); }
+        .checklist-card { background:var(--card-bg); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow-md); margin-bottom:18px; border-top:4px solid #3498db; }
+        .checklist-card h4 { color:var(--primary); margin-bottom:8px; font-size:0.9rem; }
+        .checklist-card select, .checklist-card button { padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:16px; width:100%; margin:4px 0; background:var(--card-bg); color:var(--text); -webkit-appearance:none; }
+        .checklist-card button { background:var(--primary); color:#fff; border:none; cursor:pointer; font-weight:600; transition:0.2s; }
+        .checklist-card button:active { background:var(--primary-light); }
+        .checklist-result { margin-top:10px; padding:12px; background:#f0f7ff; border-radius:10px; font-size:0.82rem; line-height:1.7; display:none; white-space:pre-wrap; max-height:300px; overflow-y:auto; }
+        .wechat-card { background:var(--card-bg); border-radius:var(--radius); box-shadow:var(--shadow-md); padding:16px; margin-bottom:18px; border-left:5px solid #07c160; }
+        .wechat-card h4 { color:var(--primary); margin-bottom:4px; font-size:0.95rem; }
+        .wx-tip { background:#fff9e6; padding:10px 12px; border-radius:10px; margin:8px 0; font-size:0.75rem; color:#8b6914; border:1px solid #ffeaa7; line-height:1.6; }
+        .wx-tip strong { color:var(--danger); }
+        .wx-id { background:#f5f5f5; padding:8px 12px; border-radius:8px; display:flex; align-items:center; gap:8px; font-size:0.9rem; }
+        .wx-copy-btn { background:var(--primary); color:#fff; border:none; padding:6px 14px; border-radius:8px; cursor:pointer; font-size:0.72rem; transition:0.2s; }
+        .wx-copy-btn:active { background:var(--primary-light); }
+        .community-card { background:var(--card-bg); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow-md); margin-bottom:18px; border-top:4px solid #e91e63; }
+        .community-card h4 { color:var(--primary); margin-bottom:4px; font-size:0.9rem; }
+        .community-card .notice { font-size:0.65rem; color:#999; margin-bottom:10px; text-align:center; }
+        .community-input { display:flex; gap:6px; margin-bottom:10px; }
+        .community-input input { padding:10px; border:1px solid var(--border); border-radius:10px; font-size:16px; background:var(--card-bg); color:var(--text); -webkit-appearance:none; }
+        .community-input input:first-child { width:35%;min-width:60px; }
+        .community-input input:last-child { flex:1; }
+        .community-input button { padding:10px 14px; background:var(--primary); color:#fff; border:none; border-radius:10px; cursor:pointer; font-size:0.75rem; font-weight:600; white-space:nowrap; transition:0.2s; }
+        .community-input button:active { background:var(--primary-light); }
+        .community-msg { padding:10px 12px; background:#fafbfc; border-radius:8px; margin:4px 0; font-size:0.78rem; display:flex; justify-content:space-between; align-items:flex-start; }
+        .community-msg .time { font-size:0.6rem; color:#999; white-space:nowrap; margin-left:8px; }
+        .ask-section { background:var(--card-bg); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow-md); margin-bottom:18px; border-top:4px solid var(--gold); }
+        .ask-section h4 { color:var(--primary); margin-bottom:2px; font-size:0.9rem; }
+        .ask-section .ask-subtitle { font-size:0.68rem; color:#999; margin-bottom:10px; }
+        .ask-form { display:flex; flex-direction:column; gap:8px; }
+        .ask-form textarea { padding:12px; border:2px solid var(--border); border-radius:10px; font-size:16px; font-family:inherit; resize:vertical; min-height:60px; background:#fafbfc; transition:0.2s; -webkit-appearance:none; }
+        .ask-form textarea:focus { border-color:var(--primary-light); }
+        .btn-row { display:flex; gap:6px; flex-wrap:wrap; }
+        .btn-submit { padding:10px 18px; background:var(--primary); color:#fff; border:none; border-radius:18px; font-weight:600; cursor:pointer; font-size:0.82rem; transition:0.2s; }
+        .btn-submit:active { background:var(--primary-light); }
+        .btn-submit:disabled { background:#ccc; cursor:not-allowed; }
+        .btn-retry, .btn-voice, .btn-clear, .btn-pdf { padding:8px 14px; background:#f0f0f0; color:var(--text); border:none; border-radius:14px; cursor:pointer; font-size:0.75rem; transition:0.2s; }
+        .btn-retry:active, .btn-voice:active, .btn-clear:active, .btn-pdf:active { background:#e0e0e0; }
+        .ai-reply-box { margin-top:12px; padding:12px; background:#f0f7ff; border-left:5px solid var(--primary); border-radius:10px; display:none; animation:fadeIn 0.3s; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+        .ai-label { font-weight:700; color:var(--primary); font-size:0.88rem; margin-bottom:6px; }
+        .ai-reply-content { line-height:1.7; white-space:pre-wrap; font-size:0.85rem; max-height:350px; overflow-y:auto; }
+        .ai-source { font-size:0.65rem; margin-top:6px; color:var(--success); }
+        .ai-search-status { font-size:0.65rem; color:#666; margin-top:3px; font-style:italic; }
+        .ai-feedback { display:flex; gap:10px; margin-top:8px; font-size:0.72rem; }
+        .ai-feedback span { cursor:pointer; padding:4px 10px; border-radius:10px; transition:0.2s; }
+        .ai-feedback span:active { background:var(--accent); }
+        .conversation-hint { font-size:0.65rem; color:#999; margin-top:4px; }
+        .share-btn, .dark-toggle { position:fixed; width:40px; height:40px; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:150; font-size:1rem; border:none; background:var(--primary); box-shadow:var(--shadow-md); transition:0.2s; }
+        .share-btn:active, .dark-toggle:active { transform:scale(0.95); }
+        .share-btn { bottom:calc(16px + var(--safe-bottom)); left:16px; }
+        .dark-toggle { bottom:calc(62px + var(--safe-bottom)); right:16px; }
+        .toast { position:fixed; bottom:calc(24px + var(--safe-bottom)); left:50%; transform:translateX(-50%); background:#2e7d32; color:#fff; padding:10px 20px; border-radius:16px; font-weight:600; z-index:300; opacity:0; transition:0.4s; pointer-events:none; font-size:0.8rem; box-shadow:var(--shadow-lg); }
+        .toast.show { opacity:1; transform:translateX(-50%) translateY(-6px); }
+        .toast.warn { background:#e67e22; }
+        .footer { background:var(--primary); color:rgba(255,255,255,0.7); text-align:center; padding:10px; font-size:0.62rem; margin-top:auto; }
+        @media (max-width:400px) {
+            .hero h1 { font-size:1.3rem; }
+            .promo-section { grid-template-columns:repeat(2,1fr); gap:6px; }
+            .promo-card { padding:10px; }
+            .promo-card h4 { font-size:0.78rem; }
+            .nav-links a { padding:5px 7px; font-size:0.68rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <span>🎓 小飞学长 · 哈金院答疑AI</span>
+        <div class="nav-links">
+            <a href="#faq">FAQ</a><a href="#checklist">清单</a><a href="#community">同学圈</a><a href="#wechat">微信</a><a href="#ask">AI</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="hero">
+            <h1>🎓 小飞学长 · 新生答疑AI</h1>
+            <p class="subtitle">哈金院智能问答 · 联网搜索+不断学习</p>
+            <div class="badge-row">
+                <span class="highlight-badge">以诚为金 · 礼融天下</span>
+                <span class="disclaimer-badge">非官方 · 学长个人搭建</span>
+            </div>
+        </div>
+
+        <div class="search-wrapper">
+            <input type="text" id="searchInput" placeholder="🔍 搜索问题或语音输入...">
+            <button class="voice-btn" onclick="startVoice()" title="语音输入">🎤</button>
+        </div>
+
+        <div class="hot-questions" id="hotQuestions" style="display:none;">
+            <h4>🔥 大家都在问</h4><div class="hot-tags" id="hotTags"></div>
+        </div>
+
+        <div class="category-tabs" id="categoryTabs">
+            <span class="category-tab active" data-category="all">📋 全部</span>
+            <span class="category-tab" data-category="入学报到">📝 报到</span>
+            <span class="category-tab" data-category="宿舍生活">🏠 宿舍</span>
+            <span class="category-tab" data-category="学习教务">📚 学习</span>
+            <span class="category-tab" data-category="校园服务">🏫 校园</span>
+            <span class="category-tab" data-category="社团活动">🎉 社团</span>
+        </div>
+
+        <div class="faq-list" id="faqList"></div>
+        <div id="noResults" style="text-align:center;padding:24px;color:#999;display:none;"><p>😕 没找到，试试AI提问</p></div>
+
+        <div class="checklist-card" id="checklist">
+            <h4>📋 AI生成入学清单</h4>
+            <select id="majorSelect">
+                <option value="">🎯 选择专业</option>
+                <option>会计学</option><option>金融学</option><option>金融工程</option>
+                <option>投资学</option><option>财务管理</option><option>商务英语</option><option>计算机类</option>
+            </select>
+            <button onclick="generateChecklist()">✨ 生成专属清单</button>
+            <div class="checklist-result" id="checklistResult"></div>
+            <button class="btn-pdf" onclick="exportPDF()" id="btnExportPDF" style="display:none;width:100%;margin-top:6px;">📄 导出/分享清单</button>
+        </div>
+
+        <div style="font-weight:700;margin-bottom:8px;color:var(--primary);font-size:0.9rem;">🛒 学长小铺</div>
+        <div class="promo-section">
+            <div class="promo-card"><h4>📱 校园卡</h4><p>大流量套餐</p><a href="#wechat" class="btn-buy">咨询办理</a></div>
+            <div class="promo-card"><h4>🚗 驾校</h4><p>靠谱推荐</p><a href="#wechat" class="btn-buy">咨询报名</a></div>
+            <div class="promo-card"><h4>📚 二手课本</h4><p>低价出</p><a href="#wechat" class="btn-buy">购买课本</a></div>
+            <div class="promo-card"><h4>🛏️ 生活用品</h4><p>可预定</p><a href="#wechat" class="btn-buy">选购用品</a></div>
+        </div>
+
+        <div class="wechat-card" id="wechat">
+            <h4>🤝 添加小飞学长微信</h4>
+            <p style="font-size:0.75rem;color:var(--text-light);margin-bottom:4px;">人工答疑、办卡/驾校/课本咨询、拉你进新生群</p>
+            <div class="wx-tip">⚠️ <strong>备注：年级+专业</strong>（如26投资）<br>不备注恕不通过哦～</div>
+            <div class="wx-id"><span id="wxIdDisplay">fffjw1225</span><button class="wx-copy-btn" id="wxCopyBtn">📋 复制</button></div>
+        </div>
+
+        <div class="community-card" id="community">
+            <h4>💬 同学圈 · 新生交流</h4>
+            <p class="notice">⚠️ 文明交流，禁止广告违规 | 消息审核后展示</p>
+            <div class="community-input">
+                <input type="text" id="msgNick" placeholder="昵称">
+                <input type="text" id="msgInput" placeholder="说点什么...">
+                <button onclick="sendMsg()">发送</button>
+            </div>
+            <div id="msgList" style="max-height:200px;overflow-y:auto;"></div>
+        </div>
+
+        <div class="ask-section" id="ask">
+            <h4>💬 直接问AI学长</h4>
+            <p class="ask-subtitle">资料库优先 → 联网搜索 → 自动学习 · 每小时10次</p>
+            <form class="ask-form" id="askForm">
+                <textarea id="askContent" placeholder="输入问题，如：宿舍几点熄灯？能转专业吗？..." rows="2"></textarea>
+                <div class="btn-row">
+                    <button type="submit" class="btn-submit" id="btnSubmit">📨 提问</button>
+                    <button type="button" class="btn-voice" onclick="startVoice()">🎤 语音</button>
+                    <button type="button" class="btn-retry" id="btnRetry" style="display:none;" onclick="retry()">🔄 重试</button>
+                    <button type="button" class="btn-clear" onclick="clearConv()">🗑️ 清除记忆</button>
+                </div>
+            </form>
+            <div class="conversation-hint" id="convHint"></div>
+            <div class="ai-reply-box" id="aiReplyBox">
+                <div class="ai-label">🤖 小飞学长回复：</div>
+                <div class="ai-reply-content" id="aiReplyContent"></div>
+                <div class="ai-search-status" id="aiSearchStatus"></div>
+                <div class="ai-source" id="aiSource"></div>
+                <div class="ai-feedback">
+                    <span onclick="fbAI('like')">👍 有用</span>
+                    <span onclick="fbAI('dislike')">👎 没用</span>
+                    <span onclick="reportAI()">📮 反馈</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">📍 哈金院 · 非官方平台 · AI内容仅供参考 · 支持离线浏览</div>
+    <button class="share-btn" onclick="sharePage()" title="分享给同学">📤</button>
+    <button class="dark-toggle" onclick="toggleDark()" title="夜间模式">🌙</button>
+    <div class="toast" id="toast"></div>
+
+    <script>
+    (function(){
+        var SERVER_KEY='SCT382451TGsDjEYOmVijHOV2eBfEOY7RP';
+        var AK='sk-8343718b405c4be58333a967b1d55e8d', AU='https://api.deepseek.com/v1/chat/completions';
+
+        var schoolDB='哈金院：公办全日制普通本科，原中国人民银行直属院校。校址：哈尔滨市香坊区电碳路65号。11个院系。学费4500/5000元/年。住宿4人间1200/6人间800元/年，上床下桌和上下铺都有。每层洗衣机烘干机吹风机。无独卫无空调统一供暖。周日-周四23:00断电周五周六23:00断电。不允许外宿。仅商务英语有早读大一强制晚自习。报到以通知书为准。转专业大一下申请无挂科+前30%。食堂8-15元。校园卡支付宝充值挂失综合楼248。开学第二周百团大战。9月昼夜温差大需带薄外套。';
+
+        var faq=[{id:1,category:'入学报到',question:'2026级新生报到时间？',answer:'以录取通知书为准。迎新班车6:00-18:00。必备：录取通知书、身份证+复印件2份、高中档案袋、一二寸蓝底照片各8张、团员证（团员）、贷款证明。'},{id:2,category:'宿舍生活',question:'宿舍环境如何？',answer:'4人间1200元/年，6人间800元/年，上床下桌和上下铺都有。暖气约24℃，无空调需自备风扇。每层洗衣机烘干机直饮水机吹风机。无独卫统一供暖。每层24h自习室。被褥389元自愿。'},{id:3,category:'校园服务',question:'快递地址？',answer:'哈尔滨市香坊区电碳路65号哈尔滨金融学院。校内金融邮政物流中心、安居社区妈妈驿站、熊猫快收均可取件。'},{id:4,category:'入学报到',question:'报到需要带哪些证件？',answer:'录取通知书、身份证+复印件2份、高中档案袋、一二寸蓝底照片各8张、团员证（团员）、贷款证明（贷款生）。'},{id:5,category:'宿舍生活',question:'宿舍断电熄灯时间？',answer:'周日-周四23:00断电次日5:30恢复。周五周六23:00断电。走廊灯常亮。大门5:30开22:20关。'},{id:6,category:'宿舍生活',question:'能校外租房吗？',answer:'全日制本科不允许私自外宿每晚查寝。特殊情况需医院证明+辅导员学院双重审批。'},{id:7,category:'学习教务',question:'有早自习晚自习吗？',answer:'早自习仅商务英语大一大二强制7:20-7:55。晚自习全校大一强制18:30-19:40。缺勤影响奖学金评优。'},{id:8,category:'学习教务',question:'能转专业吗？',answer:'大一下学期期末申请。无挂科+前30%。转出≤30%转入≤10%。历史类不能转入限物理专业。'},{id:9,category:'校园服务',question:'食堂饭菜价格？',answer:'一食堂二食堂风味美食汇。早6:30-8:30午10:30-13:00晚16:30-19:00。一餐8-15元。'},{id:10,category:'校园服务',question:'校园卡怎么充值挂失？',answer:'支付宝校园一卡通充值。挂失综合楼248工本费10元。'},{id:11,category:'学习教务',question:'一流专业有哪些？',answer:'国家级：会计学。省级：金融学、金融工程、财务管理、保险学、信用管理。'},{id:12,category:'社团活动',question:'社团什么时候招新？',answer:'开学第二周百团大战。金融学术文艺球类公益新媒体等无强制加入。'},{id:13,category:'学习教务',question:'学费和住宿费？',answer:'学费：4500元/年(会计学等)；5000元/年(金融学等)。住宿：6人间800元/年4人间1200元/年。被褥389元自愿。'}];
+
+        var cat='all',lastQ='',lastReply='';
+        var questionLog=[],conversationHistory=[],learnedQA=[],messages=[],feedbackLog={};
+        try{questionLog=JSON.parse(localStorage.getItem('qlog')||'[]');}catch(e){}
+        try{learnedQA=JSON.parse(localStorage.getItem('learned')||'[]');}catch(e){}
+        try{messages=JSON.parse(localStorage.getItem('msgs')||'[]');}catch(e){}
+        try{feedbackLog=JSON.parse(localStorage.getItem('fblog')||'{}');}catch(e){}
+
+        function rl(){try{var d=JSON.parse(localStorage.getItem('rl')||'{}');d.ts=(d.ts||[]).filter(function(t){return Date.now()-t<3600000;});return d;}catch(e){return{ts:[]};}}
+        function chk(){return rl().ts.length<10;}
+        function add(){var d=rl();d.ts.push(Date.now());localStorage.setItem('rl',JSON.stringify(d));}
+        function sendWx(t,c){try{fetch('https://sctapi.ftqq.com/'+SERVER_KEY+'.send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:'【哈金院】'+t,desp:c||' '})});}catch(e){}}
+        var BLOCKED=['色情','赌博','毒品','诈骗','暴力','翻墙','约炮','裸聊','网贷','刷单','代考','作弊'];
+        function hasBlocked(t){for(var i=0;i<BLOCKED.length;i++){if(t.indexOf(BLOCKED[i])!==-1)return true;}return false;}
+        function maskPrivacy(t){t=t.replace(/1[3-9]\d{9}/g,function(m){return m.slice(0,3)+'****'+m.slice(7);});return t;}
+
+        function renderFAQ(){
+            var f=faq;if(cat!=='all')f=faq.filter(function(i){return i.category===cat;});
+            var q=document.getElementById('searchInput').value.trim().toLowerCase();
+            if(q)f=f.filter(function(i){return i.question.indexOf(q)!==-1||i.answer.indexOf(q)!==-1;});
+            var c=document.getElementById('faqList'),nr=document.getElementById('noResults');
+            if(!f.length){c.innerHTML='';nr.style.display='block';}
+            else{nr.style.display='none';var h='';
+                for(var i=0;i<f.length;i++){h+='<div class="faq-item"><div class="faq-question" onclick="tgl(this)"><span>'+f[i].question+'</span><span class="faq-category-tag">'+f[i].category+'</span><span class="q-icon">+</span></div><div class="faq-answer"><div>'+f[i].answer+'</div></div><div class="faq-feedback"><span onclick="fbFaq('+f[i].id+',\'like\')">👍'+(feedbackLog['faq_'+f[i].id+'_like']||0)+'</span><span onclick="fbFaq('+f[i].id+',\'dislike\')">👎'+(feedbackLog['faq_'+f[i].id+'_dislike']||0)+'</span></div></div>';}
+                c.innerHTML=h;
+            }
+        }
+        window.tgl=function(el){var it=el.parentElement;var all=document.querySelectorAll('.faq-item.open');for(var i=0;i<all.length;i++){if(all[i]!==it)all[i].classList.remove('open');}it.classList.toggle('open');};
+        window.fbFaq=function(id,type){var k='faq_'+id+'_'+type;feedbackLog[k]=(feedbackLog[k]||0)+1;localStorage.setItem('fblog',JSON.stringify(feedbackLog));renderFAQ();sendWx('FAQ反馈',(faq.find(function(i){return i.id===id;})||{}).question+' '+(type==='like'?'👍':'👎'));showToast('感谢反馈！');};
+
+        function updateHot(){
+            var counts={};questionLog.forEach(function(q){var w=(q.text||'').substring(0,6);counts[w]=(counts[w]||0)+1;});
+            var sorted=Object.entries(counts).sort(function(a,b){return b[1]-a[1];}).slice(0,6);
+            var d=document.getElementById('hotQuestions'),t=document.getElementById('hotTags');
+            if(sorted.length>0){d.style.display='block';t.innerHTML=sorted.map(function(v){return '<span class="hot-tag" onclick="quickSearch(\''+(v[0]||'')+'\')">'+(v[0]||'未知')+'('+v[1]+')</span>';}).join('');}
+            else d.style.display='none';
+        }
+
+        function renderMsgs(){
+            var list=messages.slice(-30),h='';
+            for(var i=0;i<list.length;i++){h+='<div class="community-msg"><span><strong>'+list[i].nick+'：</strong>'+list[i].text+'</span><span class="time">'+list[i].time+'</span></div>';}
+            document.getElementById('msgList').innerHTML=h;
+        }
+        var lastSend=0;
+        window.sendMsg=function(){
+            var nick=document.getElementById('msgNick').value.trim()||'匿名同学',text=document.getElementById('msgInput').value.trim();
+            if(!text)return showToast('请输入内容');
+            if(text.length>100)text=text.substring(0,100);
+            if(hasBlocked(text)){showToast('⚠️违规内容');sendWx('拦截违规',nick+': '+text);return;}
+            if(Date.now()-lastSend<3000){showToast('⏳太快了');return;}
+            lastSend=Date.now();text=maskPrivacy(text);
+            messages.push({nick:nick,text:text,time:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})});
+            if(messages.length>200)messages.shift();
+            localStorage.setItem('msgs',JSON.stringify(messages));renderMsgs();
+            sendWx('同学圈',nick+': '+text);document.getElementById('msgInput').value='';showToast('✅发送成功');
+        };
+
+        window.generateChecklist=async function(){
+            var major=document.getElementById('majorSelect').value;if(!major)return showToast('请选择专业');
+            var result=document.getElementById('checklistResult');result.style.display='block';result.textContent='⏳生成中...';
+            try{
+                var r=await fetch(AU,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+AK},body:JSON.stringify({model:'deepseek-chat',messages:[{role:'system',content:'为哈金院'+major+'专业新生生成入学清单：1.必备证件2.宿舍用品3.学习用品4.特别提醒。'},{role:'user',content:'生成清单'}],temperature:0.3,max_tokens:500})});
+                var d=await r.json();var text=d.choices[0].message.content;
+                result.textContent=text+'\n\n📋仅供参考';localStorage.setItem('lastCL',JSON.stringify({major:major,text:text}));
+                document.getElementById('btnExportPDF').style.display='block';
+            }catch(e){result.textContent='生成失败请重试';}
+        };
+        window.exportPDF=function(){
+            var data;try{data=JSON.parse(localStorage.getItem('lastCL'));}catch(e){}
+            if(!data)return showToast('先生成清单');
+            var content='哈金院'+data.major+'入学清单\n\n'+data.text+'\n\n---\n小飞学长AI生成·仅供参考';
+            if(navigator.share)navigator.share({title:'入学清单',text:content}).catch(function(){});
+            else{navigator.clipboard.writeText(content);showToast('清单已复制');}
+        };
+
+        window.startVoice=function(){
+            var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+            if(!SR)return alert('请用Chrome浏览器');
+            var r=new SR();r.lang='zh-CN';r.onresult=function(e){document.getElementById('askContent').value=e.results[0][0].transcript;showToast('✅识别完成');};
+            r.onerror=function(){showToast('识别失败');};r.start();showToast('🎤聆听中...');
+        };
+
+        async function searchWeb(query){
+            try{
+                var url='https://html.duckduckgo.com/html/?q='+encodeURIComponent('哈尔滨金融学院 '+query);
+                var r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(url));
+                var t=await r.text();
+                var matches=t.match(/<a[^>]*class="result__a"[^>]*>([^<]+)<\/a>/gi);
+                var snippets=t.match(/<a[^>]*class="result__snippet"[^>]*>([^<]+)<\/a>/gi);
+                var results=[];
+                if(matches)for(var i=0;i<Math.min(matches.length,5);i++)results.push(matches[i].replace(/<[^>]+>/g,'').trim());
+                if(snippets)for(var j=0;j<Math.min(snippets.length,5);j++)results.push(snippets[j].replace(/<[^>]+>/g,'').trim());
+                return results.join('\n').substring(0,2000)||'';
+            }catch(e){return '';}
+        }
+
+        async function askAI(q){
+            var box=document.getElementById('aiReplyBox'),ct=document.getElementById('aiReplyContent');
+            var btn=document.getElementById('btnSubmit'),src=document.getElementById('aiSource');
+            var status=document.getElementById('aiSearchStatus'),hint=document.getElementById('convHint');
+            if(hasBlocked(q)){box.style.display='block';ct.textContent='学长只回答校园问题哦～';return;}
+            if(!chk()){showToast('⏳每小时10次','warn');return;}
+            add();box.style.display='block';ct.textContent='⏳思考中...';src.textContent='';status.textContent='';btn.disabled=true;lastQ=q;
+
+            questionLog.push({text:q,time:new Date().toISOString()});
+            if(questionLog.length>500)questionLog.shift();
+            localStorage.setItem('qlog',JSON.stringify(questionLog));updateHot();
+
+            conversationHistory.push({role:'user',content:q});
+            if(conversationHistory.length>10)conversationHistory=conversationHistory.slice(-10);
+            hint.textContent=conversationHistory.length>1?'💬已记住'+conversationHistory.length+'轮对话':'';
+            var ctx=conversationHistory.length>1?JSON.stringify(conversationHistory.slice(0,-1))+'\n当前：'+q:q;
+
+            var learned='';if(learnedQA.length>0)learned='【已学知识】\n'+JSON.stringify(learnedQA.slice(-20))+'\n';
+
+            try{
+                var r1=await fetch(AU,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+AK},body:JSON.stringify({model:'deepseek-chat',messages:[{role:'system',content:'基于资料库和已学知识回答。有则引用没有回复##NEED##。\n'+learned+'\n'+schoolDB},{role:'user',content:ctx}],temperature:0,max_tokens:300})});
+                var a1=(await r1.json()).choices[0].message.content;
+                if(a1.indexOf('##NEED##')===-1){ct.textContent=a1;src.textContent='✅资料库';src.style.color='#27ae60';lastReply=a1;conversationHistory.push({role:'assistant',content:a1});btn.disabled=false;document.getElementById('btnRetry').style.display='inline-block';return;}
+            }catch(e){}
+
+            status.textContent='🔍正在联网搜索...';
+            var webResult=await searchWeb(q);
+            if(webResult){
+                status.textContent='✅已搜索到网络信息';
+                try{
+                    var r2=await fetch(AU,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+AK},body:JSON.stringify({model:'deepseek-chat',messages:[{role:'system',content:'基于联网搜索结果回答。引用真实信息不确定就建议加微信fffjw1225。\n'+webResult},{role:'user',content:ctx}],temperature:0.3,max_tokens:800})});
+                    var a2=(await r2.json()).choices[0].message.content;
+                    ct.textContent=a2+'\n\n🌐基于联网搜索结果';src.textContent='🌐联网搜索真实信息';src.style.color='#666';
+                    lastReply=a2;conversationHistory.push({role:'assistant',content:a2});
+                    learnedQA.push({q:q.substring(0,50),a:a2.substring(0,200),time:new Date().toISOString()});
+                    if(learnedQA.length>100)learnedQA.shift();
+                    localStorage.setItem('learned',JSON.stringify(learnedQA));
+                }catch(e){ct.textContent='整理失败请重试';}
+            }else{
+                status.textContent='⚠️未搜索到使用AI知识';
+                try{
+                    var r3=await fetch(AU,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+AK},body:JSON.stringify({model:'deepseek-chat',messages:[{role:'system',content:'你是小飞学长。基于你了解的哈金院信息回答不确定就建议加微信fffjw1225。'},{role:'user',content:ctx}],temperature:0.3,max_tokens:600})});
+                    var a3=(await r3.json()).choices[0].message.content;
+                    ct.textContent=a3;src.textContent='🤖AI知识';lastReply=a3;conversationHistory.push({role:'assistant',content:a3});
+                }catch(e){ct.textContent='网络错误请重试';}
+            }
+            btn.disabled=false;document.getElementById('btnRetry').style.display='inline-block';status.textContent='';
+        }
+
+        document.getElementById('askForm').onsubmit=function(e){e.preventDefault();var q=document.getElementById('askContent').value.trim();if(!q)return;askAI(q);};
+        window.retry=function(){if(lastQ)askAI(lastQ);};
+        window.clearConv=function(){conversationHistory=[];document.getElementById('convHint').textContent='';document.getElementById('aiReplyBox').style.display='none';showToast('记忆已清除');};
+        window.fbAI=function(type){sendWx('AI反馈',lastQ+' '+(type==='like'?'👍':'👎'));showToast('感谢反馈');};
+        window.reportAI=function(){var m=prompt('请描述问题：');if(m){sendWx('⚠️报告错误','问题：'+lastQ+'\n回答：'+(lastReply||'').substring(0,200)+'\n反馈：'+m);showToast('✅已通知学长');}};
+
+        document.getElementById('categoryTabs').onclick=function(e){var t=e.target;if(!t.classList.contains('category-tab'))return;var tabs=document.querySelectorAll('.category-tab');for(var i=0;i<tabs.length;i++)tabs[i].classList.remove('active');t.classList.add('active');cat=t.getAttribute('data-category');renderFAQ();};
+        document.getElementById('searchInput').oninput=renderFAQ;
+        document.getElementById('wxCopyBtn').onclick=function(){navigator.clipboard.writeText('fffjw1225').then(function(){showToast('✅已复制');});};
+        window.quickSearch=function(k){document.getElementById('searchInput').value=k;renderFAQ();};
+
+        function showToast(msg,type){var t=document.getElementById('toast');t.textContent=msg;t.className='toast';if(type==='warn')t.classList.add('warn');t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2000);}
+        window.sharePage=function(){if(navigator.share)navigator.share({title:'小飞学长·哈金院答疑',url:location.href}).catch(function(){});else{navigator.clipboard.writeText(location.href);showToast('链接已复制');}};
+        window.toggleDark=function(){document.body.classList.toggle('dark');document.querySelector('.dark-toggle').textContent=document.body.classList.contains('dark')?'☀️':'🌙';};
+        if(localStorage.getItem('dark')==='1'){document.body.classList.add('dark');document.querySelector('.dark-toggle').textContent='☀️';}
+
+        renderFAQ();renderMsgs();updateHot();
+    })();
+    </script>
+</body>
+</html>.
